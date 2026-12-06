@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics.js";
 import { classifyTopics, TOPICS } from "./classifier.js";
+import { formatCount } from "./format-count.js";
 import {
   addDoc,
   collection,
@@ -459,7 +460,7 @@ async function loadReplies(postId, repliesContainer, showRepliesButton) {
   repliesContainer.hidden = !isExpanded;
   showRepliesButton.innerHTML = isExpanded
     ? '<i class="fa-solid fa-chevron-up"></i> Hide replies'
-    : `<i class="fa-solid fa-chevron-down"></i> Show replies (${repliesSnapshot.size})`;
+    : `<i class="fa-solid fa-chevron-down"></i> Show replies (${formatCount(repliesSnapshot.size)})`;
 }
 
 export async function refreshFeed(currentUser = auth.currentUser) {
@@ -618,7 +619,7 @@ export async function refreshFeed(currentUser = auth.currentUser) {
           viewedPostIds.add(post.id);
           pendingViewCounts.set(post.id, post.uid);
           postElement.dataset.views = String((Number(postElement.dataset.views) || 0) + 1);
-          postElement.querySelector(".view-count").innerHTML = `<i class="fa-regular fa-eye"></i> ${postElement.dataset.views}`;
+          postElement.querySelector(".view-count").innerHTML = `<i class="fa-regular fa-eye"></i> ${formatCount(postElement.dataset.views)}`;
           updateDisplayScore(postElement);
           void flushPendingChanges();
         }
@@ -652,9 +653,9 @@ export async function refreshFeed(currentUser = auth.currentUser) {
       <p class="post-content">${escapeHtml(post.text)}</p>
       <footer class="post-actions">
         <button class="reply-button" type="button" aria-expanded="false"><i class="fa-solid fa-reply"></i> Reply</button>
-        <button class="dislike-button" aria-pressed="${isDisliked}"><i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${displayedDislikeCount}</button>
-        <button class="like-button" aria-pressed="${isLiked}"><i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${displayedLikeCount}</button>
-        <button class="view-count"><i class="fa-regular fa-eye"></i> ${postElement.dataset.views}</button>
+        <button class="dislike-button" aria-pressed="${isDisliked}"><i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${formatCount(displayedDislikeCount)}</button>
+        <button class="like-button" aria-pressed="${isLiked}"><i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${formatCount(displayedLikeCount)}</button>
+        <button class="view-count"><i class="fa-regular fa-eye"></i> ${formatCount(postElement.dataset.views)}</button>
       </footer>
       <form class="reply-form" hidden>
         <textarea rows="2" maxlength="280" placeholder="Write a reply..." required></textarea>
@@ -771,9 +772,9 @@ export async function refreshFeed(currentUser = auth.currentUser) {
       void flushPendingChanges();
 
       likeButton.setAttribute("aria-pressed", String(finalIsLiked));
-      likeButton.innerHTML = `<i class="fa-${finalIsLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${displayedLikeCount}`;
+      likeButton.innerHTML = `<i class="fa-${finalIsLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${formatCount(displayedLikeCount)}`;
       dislikeButton.setAttribute("aria-pressed", String(finalIsDisliked));
-      dislikeButton.innerHTML = `<i class="fa-${finalIsDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${displayedDislikeCount}`;
+      dislikeButton.innerHTML = `<i class="fa-${finalIsDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${formatCount(displayedDislikeCount)}`;
     };
 
     likeButton.addEventListener("click", () => updateReaction("like"));

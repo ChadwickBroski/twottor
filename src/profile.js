@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import { formatCount } from "./format-count.js";
 import {
 	addDoc,
 	arrayRemove,
@@ -137,9 +138,9 @@ profileVIew.innerHTML = `
 		</section>
 		<section class="profile-stats" aria-label="Profile statistics">
 			<div class="profile-stat"><i class="fa-solid fa-user-group"></i><strong class="profile-follower-count">${currentUser.totalFollowers ?? currentUser.followers?.length ?? 0}</strong><span>Followers</span></div>
-			<div class="profile-stat"><i class="fa-solid fa-eye"></i><strong>${currentUser.totalViews ?? 0}</strong><span>Views</span></div>
-			<div class="profile-stat"><i class="fa-solid fa-thumbs-up"></i><strong>${currentUser.totalLikes ?? 0}</strong><span>Likes</span></div>
-			<div class="profile-stat"><i class="fa-solid fa-thumbs-down"></i><strong>${currentUser.totalDislikes ?? 0}</strong><span>Dislikes</span></div>
+			<div class="profile-stat"><i class="fa-solid fa-eye"></i><strong>${formatCount(currentUser.totalViews ?? 0)}</strong><span>Views</span></div>
+			<div class="profile-stat"><i class="fa-solid fa-thumbs-up"></i><strong>${formatCount(currentUser.totalLikes ?? 0)}</strong><span>Likes</span></div>
+			<div class="profile-stat"><i class="fa-solid fa-thumbs-down"></i><strong>${formatCount(currentUser.totalDislikes ?? 0)}</strong><span>Dislikes</span></div>
 		</section>
 		<button class="profile-follow-mobile" type="button" aria-pressed="false">
 			<span class="profile-follow-icon" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
@@ -160,9 +161,9 @@ profileVIew.innerHTML = `
 						<p class="post-content">${escapeProfileText(post.text)}</p>
 						<footer class="post-actions">
 							<button class="profile-reply-button" type="button" aria-expanded="false"><i class="fa-solid fa-reply"></i> Reply</button>
-							<button class="profile-dislike-button" type="button" aria-pressed="${dislikedPostIds.has(post.id)}" ${authenticatedUser ? "" : "disabled"}><i class="fa-${dislikedPostIds.has(post.id) ? "solid" : "regular"} fa-thumbs-down"></i> ${Number.isSafeInteger(post.dislikeCount) ? post.dislikeCount : 0}</button>
-							<button class="profile-like-button" type="button" aria-pressed="${likedPostIds.has(post.id)}" ${authenticatedUser ? "" : "disabled"}><i class="fa-${likedPostIds.has(post.id) ? "solid" : "regular"} fa-thumbs-up"></i> ${Number.isSafeInteger(post.likeCount) ? post.likeCount : 0}</button>
-							<button type="button"><i class="fa-regular fa-eye"></i> ${Number.isSafeInteger(post.viewCount) ? post.viewCount : 0}</button>
+							<button class="profile-dislike-button" type="button" aria-pressed="${dislikedPostIds.has(post.id)}" ${authenticatedUser ? "" : "disabled"}><i class="fa-${dislikedPostIds.has(post.id) ? "solid" : "regular"} fa-thumbs-down"></i> ${formatCount(Number.isSafeInteger(post.dislikeCount) ? post.dislikeCount : 0)}</button>
+							<button class="profile-like-button" type="button" aria-pressed="${likedPostIds.has(post.id)}" ${authenticatedUser ? "" : "disabled"}><i class="fa-${likedPostIds.has(post.id) ? "solid" : "regular"} fa-thumbs-up"></i> ${formatCount(Number.isSafeInteger(post.likeCount) ? post.likeCount : 0)}</button>
+							<button type="button"><i class="fa-regular fa-eye"></i> ${formatCount(Number.isSafeInteger(post.viewCount) ? post.viewCount : 0)}</button>
 						</footer>
 						<form class="reply-form" hidden>
 							<textarea rows="2" maxlength="280" placeholder="Write a reply..." required></textarea>
@@ -232,9 +233,9 @@ function renderProfileReaction(postElement, isLiked, isDisliked, likeCount, disl
 	const likeButton = postElement.querySelector(".profile-like-button");
 	const dislikeButton = postElement.querySelector(".profile-dislike-button");
 	likeButton.setAttribute("aria-pressed", String(isLiked));
-	likeButton.innerHTML = `<i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${likeCount}`;
+	likeButton.innerHTML = `<i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${formatCount(likeCount)}`;
 	dislikeButton.setAttribute("aria-pressed", String(isDisliked));
-	dislikeButton.innerHTML = `<i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${dislikeCount}`;
+	dislikeButton.innerHTML = `<i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${formatCount(dislikeCount)}`;
 }
 
 async function saveProfileReaction(post, isLiked, isDisliked) {
@@ -356,11 +357,11 @@ await Promise.all([...profileVIew.querySelectorAll(".post")].map(async (postElem
 		</div>`;
 	}).join("");
 	repliesToggle.hidden = false;
-	repliesToggle.innerHTML = `<i class="fa-solid fa-chevron-down"></i> Show replies (${repliesSnapshot.size})`;
+	repliesToggle.innerHTML = `<i class="fa-solid fa-chevron-down"></i> Show replies (${formatCount(repliesSnapshot.size)})`;
 	repliesToggle.addEventListener("click", () => {
 		repliesContainer.hidden = !repliesContainer.hidden;
 		repliesToggle.innerHTML = repliesContainer.hidden
-			? `<i class="fa-solid fa-chevron-down"></i> Show replies (${repliesSnapshot.size})`
+			? `<i class="fa-solid fa-chevron-down"></i> Show replies (${formatCount(repliesSnapshot.size)})`
 			: `<i class="fa-solid fa-chevron-up"></i> Hide replies`;
 	});
 }));

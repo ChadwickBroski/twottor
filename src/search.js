@@ -15,6 +15,7 @@ import {
   serverTimestamp,
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { formatCount } from "./format-count.js";
 
 const app = getApps().length ? getApp() : null;
 const auth = app ? getAuth(app) : null;
@@ -132,7 +133,7 @@ async function saveSearchFollow(person, button, followersCountElement) {
     });
     await batch.commit();
     person.totalFollowers = Math.max(0, previousFollowerCount + (isFollowing ? 1 : -1));
-    followersCountElement.innerHTML = `<i class="fa-solid fa-user-group"></i> ${person.totalFollowers} followers`;
+    followersCountElement.querySelector(".people-stat-value").textContent = formatCount(person.totalFollowers);
   } catch (error) {
     if (isFollowing) following.delete(person.uid); else following.add(person.uid);
     currentProfile.following = [...following];
@@ -150,7 +151,7 @@ async function loadSearchReplies(postId, container, toggle) {
     return `<div class="post-reply"><strong>${escapeSearchText(reply.username || reply.userEmail || "User")}</strong><span>@${escapeSearchText(reply.handle || "user")}</span><p>${escapeSearchText(reply.text)}</p></div>`;
   }).join("");
   toggle.hidden = snapshot.empty;
-  toggle.innerHTML = `<i class="fa-solid fa-chevron-${container.hidden ? "down" : "up"}" aria-hidden="true"></i> ${container.hidden ? "Show" : "Hide"} replies (${snapshot.size})`;
+  toggle.innerHTML = `<i class="fa-solid fa-chevron-${container.hidden ? "down" : "up"}" aria-hidden="true"></i> ${container.hidden ? "Show" : "Hide"} replies (${formatCount(snapshot.size)})`;
 }
 
 async function saveSearchReaction(post, searchedPost, reaction) {
@@ -183,8 +184,8 @@ async function saveSearchReaction(post, searchedPost, reaction) {
 
   post.likeCount = Math.max(0, (Number(post.likeCount) || 0) + Number(isLiked) - Number(wasLiked));
   post.dislikeCount = Math.max(0, (Number(post.dislikeCount) || 0) + Number(isDisliked) - Number(wasDisliked));
-  searchedPost.querySelector(".like-button").innerHTML = `<i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${post.likeCount}`;
-  searchedPost.querySelector(".dislike-button").innerHTML = `<i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${post.dislikeCount}`;
+  searchedPost.querySelector(".like-button").innerHTML = `<i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${formatCount(post.likeCount)}`;
+  searchedPost.querySelector(".dislike-button").innerHTML = `<i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${formatCount(post.dislikeCount)}`;
 }
 
 // Show or hide the clear button as the user types.
@@ -214,29 +215,34 @@ searchInput?.addEventListener("input", () => {
       searchResults.classList.remove("search-results");
       searchedPeople.forEach((person) => {
         const searchedPerson = document.createElement("article");
-        searchedPerson.classList.add("post");
+        searchedPerson.classList.add("post", "people-result");
         const currentProfile = usersList.find((user) => user.uid === auth.currentUser?.uid) || {};
         const isFollowing = Array.isArray(currentProfile.following) && currentProfile.following.includes(person.uid);
         const totalFollowers = Number(person.totalFollowers ?? person.followers?.length ?? 0);
+        const totalViews = Number.isSafeInteger(person.totalViews) ? person.totalViews : 0;
+        const totalLikes = Number.isSafeInteger(person.totalLikes) ? person.totalLikes : 0;
+        const totalDislikes = Number.isSafeInteger(person.totalDislikes) ? person.totalDislikes : 0;
         searchedPerson.innerHTML = `
-          <header class="post-header search-person-header">
-            <a href="${getProfileUrl(person.handle)}" target="_blank" rel="noopener noreferrer" class="post-header"><strong>${escapeSearchText(person.username || "User")}
-            ${person.handle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
-            ${person.handle === "abhay" ? ' <i class="fa-solid fa-code profile-badge" aria-label="Developer" title="Developer"></i>' : ""} · </strong></a>
-            <span>@${escapeSearchText(person.handle || "user")}</span>
-            <button class="profile-follow search-follow-button${isFollowing ? " is-following" : ""}" type="button" aria-pressed="${isFollowing}">
+          <header class="people-row-header">
+            <div class="people-row-identity">
+              <a href="${getProfileUrl(person.handle)}" target="_blank" rel="noopener noreferrer" class="post-header"><strong>${escapeSearchText(person.username || "User")}
+              ${person.handle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
+              ${person.handle === "abhay" ? ' <i class="fa-solid fa-code profile-badge" aria-label="Developer" title="Developer"></i>' : ""}</strong></a>
+              <span>@${escapeSearchText(person.handle || "user")}</span>
+            </div>
+            <button class="profile-follow people-follow-button${isFollowing ? " is-following" : ""}" type="button" aria-pressed="${isFollowing}" ${auth.currentUser?.uid === person.uid ? "disabled" : ""}>
               <span class="profile-follow-icon" aria-hidden="true"><i class="fa-solid fa-${isFollowing ? "check" : "plus"}"></i></span>
               <span class="profile-follow-label">${isFollowing ? "Following" : "Follow"}</span>
             </button>
           </header>
           <div class="leaderboard-stats">
-            <span><i class="fa-solid fa-eye"></i> ${person.totalViews} views</span>
-            <span><i class="fa-solid fa-thumbs-up"></i> ${person.totalLikes} likes</span>
-            <span><i class="fa-solid fa-thumbs-down"></i> ${person.totalDislikes} dislikes</span>
-            <span class="search-person-followers"><i class="fa-solid fa-user-group"></i> ${totalFollowers} followers</span>
+            <span><i class="fa-solid fa-eye" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalViews)}</span><span class="people-stat-label">views</span></span>
+            <span><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalLikes)}</span><span class="people-stat-label">likes</span></span>
+            <span><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalDislikes)}</span><span class="people-stat-label">dislikes</span></span>
+            <span class="search-person-followers"><i class="fa-solid fa-user-group" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalFollowers)}</span><span class="people-stat-label">followers</span></span>
           </div>
         `;
-        const followButton = searchedPerson.querySelector(".search-follow-button");
+        const followButton = searchedPerson.querySelector(".people-follow-button");
         const followersCountElement = searchedPerson.querySelector(".search-person-followers");
         followButton.addEventListener("click", () => saveSearchFollow(person, followButton, followersCountElement));
         followButton.addEventListener("animationend", () => followButton.classList.remove("is-animating"));
@@ -284,9 +290,9 @@ searchInput?.addEventListener("input", () => {
         <p class="post-content">${escapeSearchText(post.text)}</p>
         <footer class="post-actions">
           <button class="reply-button" type="button" aria-expanded="false"><i class="fa-solid fa-reply"></i> Reply</button>
-          <button class="dislike-button" type="button" aria-pressed="${isDisliked}"><i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${post.dislikeCount || 0}</button>
-          <button class="like-button" type="button" aria-pressed="${isLiked}"><i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${post.likeCount || 0}</button>
-          <button class="view-count" type="button"><i class="fa-regular fa-eye"></i> ${post.viewCount || 0}</button>
+          <button class="dislike-button" type="button" aria-pressed="${isDisliked}"><i class="fa-${isDisliked ? "solid" : "regular"} fa-thumbs-down"></i> ${formatCount(post.dislikeCount || 0)}</button>
+          <button class="like-button" type="button" aria-pressed="${isLiked}"><i class="fa-${isLiked ? "solid" : "regular"} fa-thumbs-up"></i> ${formatCount(post.likeCount || 0)}</button>
+          <button class="view-count" type="button"><i class="fa-regular fa-eye"></i> ${formatCount(post.viewCount || 0)}</button>
         </footer>
         <form class="reply-form" hidden>
           <textarea rows="2" maxlength="280" placeholder="Write a reply..." required></textarea>

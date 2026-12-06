@@ -1,12 +1,17 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getApp, getApps, initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   doc,
   getDocs,
   getFirestore,
+  increment,
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { notification } from "./notification.js";
+import { formatCount } from "./format-count.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBCoUU_nUvDyM_m9tcGuYj-qYcmyPFWGTI",
@@ -18,7 +23,8 @@ const firebaseConfig = {
     measurementId: "G-9LS15S9KYW"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getFirestore(app);
 
 const cacheKey = "twottor.leaderboard.users.v2";
@@ -128,12 +134,66 @@ function getProfileUrl(handle) {
   return `${basePath}user/${encodeURIComponent(handle || "user")}`;
 }
 
+function setLeaderboardFollowState(button, isFollowing, animate = false) {
+  button.classList.toggle("is-following", isFollowing);
+  button.setAttribute("aria-pressed", String(isFollowing));
+  button.querySelector(".profile-follow-label").textContent = isFollowing ? "Following" : "Follow";
+  button.querySelector(".profile-follow-icon").innerHTML = isFollowing
+    ? '<i class="fa-solid fa-check"></i>'
+    : '<i class="fa-solid fa-plus"></i>';
+  if (animate) {
+    button.classList.remove("is-animating");
+    void button.offsetWidth;
+    button.classList.add("is-animating");
+  }
+}
+
+async function saveLeaderboardFollow(person, users, button, followersCountElement) {
+  await auth.authStateReady();
+  const currentUser = auth.currentUser;
+  if (!currentUser) return window.alert("Please log in before following people.");
+  if (currentUser.uid === person.uid) return;
+
+  const currentProfile = users.find((user) => user.uid === currentUser.uid) || {};
+  const following = new Set(Array.isArray(currentProfile.following) ? currentProfile.following : []);
+  const isFollowing = !following.has(person.uid);
+  const previousFollowerCount = Number(person.totalFollowers ?? person.followers?.length ?? 0);
+  button.disabled = true;
+  if (isFollowing) following.add(person.uid); else following.delete(person.uid);
+  currentProfile.following = [...following];
+  setLeaderboardFollowState(button, isFollowing, true);
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "users", currentUser.uid), {
+      following: isFollowing ? arrayUnion(person.uid) : arrayRemove(person.uid),
+    });
+    batch.update(doc(db, "users", person.uid), {
+      followers: isFollowing ? arrayUnion(currentUser.uid) : arrayRemove(currentUser.uid),
+      totalFollowers: increment(isFollowing ? 1 : -1),
+    });
+    await batch.commit();
+    person.totalFollowers = Math.max(0, previousFollowerCount + (isFollowing ? 1 : -1));
+    followersCountElement.querySelector(".people-stat-value").textContent = formatCount(person.totalFollowers);
+  } catch (error) {
+    if (isFollowing) following.delete(person.uid); else following.add(person.uid);
+    currentProfile.following = [...following];
+    setLeaderboardFollowState(button, !isFollowing);
+    console.error("Unable to save leaderboard follow:", error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function printUsersOnLeaderboardEntry() {
   if (window.location.hash !== "#leaderboard") return;
   const leaderboardView = document.getElementById("leaderboard-view");
 
   try {
     const usersUnsorted = await initializeMissingUserTotals(await fetchUsers());
+    await auth.authStateReady();
+    const currentUser = auth.currentUser;
+    const currentProfile = usersUnsorted.find((user) => user.uid === currentUser?.uid) || {};
     const score = (user) =>
       (user.totalLikes ?? 0) - (user.totalDislikes ?? 0)
       + Math.log1p(user.totalViews ?? 0)
@@ -143,27 +203,41 @@ async function printUsersOnLeaderboardEntry() {
     leaderboardView.querySelectorAll(".post").forEach((element) => element.remove());
     users.forEach((user, index) => {
       const userElement = document.createElement("article");
-      userElement.classList.add("post");
+      userElement.classList.add("post", "people-result");
       const totalLikes = Number.isSafeInteger(user.totalLikes) ? user.totalLikes : 0;
       const totalDislikes = Number.isSafeInteger(user.totalDislikes) ? user.totalDislikes : 0;
       const totalViews = Number.isSafeInteger(user.totalViews) ? user.totalViews : 0;
       const totalFollowers = Number.isSafeInteger(user.totalFollowers)
         ? user.totalFollowers
         : (Array.isArray(user.followers) ? user.followers.length : 0);
+      const isFollowing = Array.isArray(currentProfile.following) && currentProfile.following.includes(user.uid);
       userElement.innerHTML = `
-        <header class="post-header">
-          <a href="${getProfileUrl(user.handle)}" target="_blank" rel="noopener noreferrer" class="post-header"><strong>#${index + 1} ${escapeHtml(user.username || "User")}
-          ${user.handle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
-          ${user.handle === "abhay" ? ' <i class="fa-solid fa-code profile-badge" aria-label="Developer" title="Developer"></i>' : ""} · </strong></a>
-          <span>@${escapeHtml(user.handle || "user")}</span>
+        <header class="people-row-header">
+          <div class="people-row-identity">
+            <a href="${getProfileUrl(user.handle)}" target="_blank" rel="noopener noreferrer" class="post-header"><strong>#${index + 1} ${escapeHtml(user.username || "User")}
+            ${user.handle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
+            ${user.handle === "abhay" ? ' <i class="fa-solid fa-code profile-badge" aria-label="Developer" title="Developer"></i>' : ""}</strong></a>
+            <span>@${escapeHtml(user.handle || "user")}</span>
+          </div>
+          <button class="profile-follow people-follow-button" type="button" aria-pressed="${isFollowing}" ${currentUser?.uid === user.uid ? "disabled" : ""}>
+            <span class="profile-follow-icon" aria-hidden="true"><i class="fa-solid fa-${isFollowing ? "check" : "plus"}"></i></span>
+            <span class="profile-follow-label">${isFollowing ? "Following" : "Follow"}</span>
+          </button>
         </header>
         <div class="leaderboard-stats">
-          <span><i class="fa-solid fa-eye"></i> ${totalViews} views</span>
-          <span><i class="fa-solid fa-thumbs-up"></i> ${totalLikes} likes</span>
-          <span><i class="fa-solid fa-thumbs-down"></i> ${totalDislikes} dislikes</span>
-          <span><i class="fa-solid fa-user-group"></i> ${totalFollowers} followers</span>
+          <span><i class="fa-solid fa-eye" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalViews)}</span><span class="people-stat-label">views</span></span>
+          <span><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalLikes)}</span><span class="people-stat-label">likes</span></span>
+          <span><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalDislikes)}</span><span class="people-stat-label">dislikes</span></span>
+          <span><i class="fa-solid fa-user-group" aria-hidden="true"></i> <span class="people-stat-value">${formatCount(totalFollowers)}</span><span class="people-stat-label">followers</span></span>
         </div>
       `;
+      const followButton = userElement.querySelector(".people-follow-button");
+      const followersCountElement = userElement.querySelector(".leaderboard-stats > span:last-child");
+      followButton.classList.toggle("is-following", isFollowing);
+      followButton.addEventListener("click", () => {
+        void saveLeaderboardFollow(user, users, followButton, followersCountElement);
+      });
+      followButton.addEventListener("animationend", () => followButton.classList.remove("is-animating"));
       leaderboardView.append(userElement);
     });
   } catch (error) {
