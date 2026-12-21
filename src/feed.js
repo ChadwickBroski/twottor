@@ -198,7 +198,7 @@ async function flushPendingChanges() {
   };
 
   viewedPostsToSave.forEach(([postId, authorId]) => {
-    postUpdates.set(postId, { ...(postUpdates.get(postId) ?? {}), viewCount: increment(1) });
+    postUpdates.set(postId, { ...postUpdates.get(postId), viewCount: increment(1) });
     addUserStatDelta(authorId, "totalViews", 1);
   });
   reactionChangesToSave.forEach(([postId, change]) => {

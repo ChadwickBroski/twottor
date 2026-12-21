@@ -347,6 +347,10 @@ toggle.addEventListener("click", () => {
 
 // Settings and dark mode event listeners
 settings.addEventListener("click", openSettings);
+if (new URLSearchParams(window.location.search).get("openSettings") === "1") {
+  openSettings();
+  window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+}
 closeSettingsButton.addEventListener("click", closeSettings);
 settingsModal.addEventListener("click", (event) => {
   if (event.target === settingsModal) closeSettings();

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@100;200&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link id="favicon" rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+    <title>Twottor</title>
+  </head>
+  <body id="body">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <div class="logo">
+        <i class="fa-solid fa-feather"></i>
+        <span>Twottor</span>
+        <span class="studio-label">STUDIO</span>
+      </div>
+      <nav class="nav-links" id="nav-links">
+        <a class="nav-link active" href="#overview" aria-current="page" >
+          <i class="fa-solid fa-pie-chart"></i>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" href="#content">
+          <i class="fa-solid fa-file-lines"></i>
+          <span>Content</span>
+        </a>
+        <a class="nav-link" href="#followers">
+          <i class="fa-solid fa-users"></i>
+          <span>Followers</span>
+        </a>
+        <a class="nav-link" href="#replies">
+          <i class="fa-solid fa-comments"></i>
+          <span>Replies</span>
+        </a>
+        <section class="studio-sidebar-summary" aria-label="Your all-time totals" id="sidebarStudioSummary">
+          <p>All-TIME STATS</p>
+          <div><span>Posts</span><strong id="studio-total-posts">—</strong></div>
+          <div><span>Views</span><strong id="studio-total-views">—</strong></div>
+          <div><span>Likes</span><strong id="studio-total-likes">—</strong></div>
+          <div><span>Dislikes</span><strong id="studio-total-dislikes">—</strong></div>
+          <div><span>Followers</span><strong id="studio-total-followers">—</strong></div>
+          <div><span>Replies</span><strong id="studio-total-replies">—</strong></div>
+        </section>
+        <a href="index.html" class="back-to-twottor">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Twottor</span>
+        </a>
+        <!--
+        <a class="nav-link" href="#macaque" id="macaqueButton">
+          <i class="fa-brands fa-openai"></i>
+          <span id="macaqueSideBar" aria-busy="true">MacaqueAI <i style="font-size: 12px; color: var(--primary);">beta</i> <span class="loader" aria-hidden="true"></span></span>
+        </a>
+        
+        <a class="nav-link" href="#profile" id="profileButton">
+          <i class="fa-solid fa-user"></i>
+          <span>Profile</span>
+        </a>
+      -->
+      </nav>
+      <a class="nav-link user" href="#profile" aria-label="Open profile">
+        <i class="fa-solid fa-user"></i>
+        <span id="usernameSpan">username</span>
+      </a>
+      <div class="profile-menu" id="profile-menu" aria-label="Profile menu">
+        <a class="profile-menu-item" href="index.html#profile">
+          <i class="fa-solid fa-user" aria-hidden="true"></i>
+          <span>Profile</span>
+        </a>
+        <a class="profile-menu-item mobile-only-menu-item" href="index.html#leaderboard">
+          <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
+          <span>Leaderboards</span>
+        </a>
+        <a class="profile-menu-item" href="index.html#updatelog">
+          <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
+          <span>Update log</span>
+        </a>
+        <button class="profile-menu-item" id="profile-menu-settings" type="button">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i>
+          <span>Settings</span>
+        </button>
+        <button class="profile-menu-item" id="profile-menu-logout" type="button">
+          <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Overview -->
+    <main id="overview-view" hidden>
+      <h1><i class="fa-solid fa-pie-chart"></i> Overview</h1>
+      <hr>
+      <p class="profile-empty" style="border-radius: 24px;" hidden>Loading insights</p>
+      <div id="overview-container">
+        <p class="studio-label" style="color:var(--primary)">ALL-TIME PERFORMANCE</p>
+        <h2 class="overview-title">Profile Overview</h2>
+        <p class="overview-subtitle ">A summary of all your activity on Twottor.</p>
+        <div class="stats-grid">
+          <div class="stats" id="statsViews">
+            <i class="fa-solid fa-eye"></i>
+            <div>
+              <span class="overview-subtitle" style="font-size:12px;">Views</span>
+              <br>
+              <bold><strong id="totalViews">—</strong></bold>
+            </div>
+          </div>
+          <div class="stats" id="statsLikes">
+            <i class="fa-solid fa-thumbs-up"></i>
+            <div>
+              <span class="overview-subtitle" style="font-size:12px;">Likes</span>
+              <br>
+              <bold><strong id="totalLikes">—</strong></bold>
+            </div>
+          </div>
+          <div class="stats" id="statsDislikes">
+            <i class="fa-solid fa-thumbs-down"></i>
+            <div>
+              <span class="overview-subtitle" style="font-size:12px;">Dislikes</span>
+              <br>
+              <bold><strong id="totalDislikes">—</strong></bold>
+            </div>
+          </div>
+          <div class="stats" id="statsFollowers">
+            <i class="fa-solid fa-user-group"></i>
+            <div>
+              <span class="overview-subtitle" style="font-size:12px;">Followers</span>
+              <br>
+              <bold><strong id="totalFollowers">—</strong></bold>
+            </div>
+          </div>
+          <div class="stats" id="statsPosts">
+            <i class="fa-solid fa-file-lines"></i>
+            <div>
+              <span class="overview-subtitle" style="font-size:12px;">Posts</span>
+              <br>
+              <bold><strong id="totalPosts">—</strong></bold>
+            </div>
+          </div>
+        </div>
+        <div class="stats-card" style="margin-top: 20px;">
+          <p class="studio-label" style="color:var(--primary)">VIEWS</p>
+          <section class="stats" aria-label="Views in the last 10 days" style="box-sizing: border-box; align-self: flex-start; width: 100%; max-width: 100%; margin-top: 12px;margin-bottom: 24px; padding: 26px;">
+            <span class="overview-subtitle" style="font-size: 12px;">Views · Last 10 days</span>
+            <strong id="lastTenDaysViews" style="font-size: 40px;">—</strong>
+            <span class="overview-subtitle" style="font-size: 12px;">On posts published during this period</span>
+            <span class="overview-subtitle" id="viewsComparison" style="display: flex; align-items: center; gap: 6px; font-size: 16px;">
+              <i class="fa-solid fa-minus" id="viewsDifferenceIcon" aria-hidden="true" style="background: transparent; padding: 0; color: inherit; box-shadow: none; font-size: 16px;"></i>
+              <span id="viewsDifference">Compared with previous 10 days</span>
+            </span>
+          </section>
+          <h2 class="overview-title">Cumulative views by post date</h2>
+          <p class="overview-subtitle">Track cumulative views over time. Hover over a point to see the post, its views, and when it was published.</p>
+          <div class="graph-canvas">
+            <canvas id="myChart"></canvas>
+          </div>
+        </div>
+        <div class="stats-card" style="width: 100%; height: 285px;margin-top: 20px;">
+          <p class="studio-label" style="color:var(--primary)">AUDIENCE APPROVAL</p>
+          <h2 class="overview-title">Like to Dislike Ratio</h2>
+          <p class="overview-subtitle">See the ratio of likes to dislikes for your posts.</p>
+          <div style="display:flex; align-items:baseline; gap:8px; margin-top:14px;">
+            <strong id="approvalRate" style="font-size:32px;">—</strong>
+            <span class="overview-subtitle">approval rate</span>
+          </div>
+          <div class="progress-container" id="approvalProgress" role="progressbar" aria-label="Approval rate" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-valuetext="No reactions yet">
+            <div class="progress-fill" id="approvalFill" style="width:0%;"></div>
+          </div>
+          <div class="leaderboard-stats" style="justify-content:space-between; margin-top:12px;">
+            <span><i class="fa-solid fa-thumbs-up" style="color:#16a34a;"></i><strong id="approvalLikes">0</strong> Likes</span>
+            <span><i class="fa-solid fa-thumbs-down" style="color:#dc2626;"></i><strong id="approvalDislikes">0</strong> Dislikes</span>
+          </div>
+        </div>
+        <div class="content-highlights">
+          <div class="stats-card">
+            <p class="studio-label" style="color: var(--primary);">CONTENT</p>
+            <h2 class="overview-title">Top 5 Posts by Views</h2>
+            <p class="overview-subtitle">See which posts have received the most views.</p>
+            <div id="top5posts">
+              <!-- Top 5 Posts Go Here -->
+            </div>
+          </div>
+          <div class="content-highlight-side">
+            <div class="stats-card" style="height: auto;">
+              <p class="studio-label" style="color: var(--primary);">TOP POST</p>
+              <h2 class="overview-title" id="topPost">-</h2>
+              <p class="overview-subtitle" id="topPostDate" style="font-size: 14px;">Posted on -</p>
+              <p class="overview-subtitle" id="topPostStats" style="font-size: 14px;">
+                <i class="fa-solid fa-eye" style="color: var(--primary);"></i> <span id="topPostViews">-</span>
+                <i class="fa-solid fa-thumbs-up" style="color: var(--primary);"></i> <span id="topPostLikes">-</span>
+                <i class="fa-solid fa-thumbs-down" style="color: var(--primary);"></i> <span id="topPostDislikes">-</span>
+              </p>
+            </div>
+            <div class="stats-card insight-highlight-card">
+              <span class="insight-highlight-icon" aria-hidden="true"><i class="fa-solid fa-eye"></i></span>
+              <div class="insight-highlight-details">
+                <p class="studio-label">AUDIENCE</p>
+                <h2 class="overview-title"><span id="audienceFollowers">-</span> Followers</h2>
+                <a href="#followers" class="overview-subtitle insight-highlight-link">See your followers <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </div>
+            <div class="stats-card insight-highlight-card">
+              <span class="insight-highlight-icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+              <div class="insight-highlight-details">
+                <p class="studio-label">CONVERSATION</p>
+                <h2 class="overview-title">Replies to your posts</h2>
+                <a href="#replies" class="overview-subtitle insight-highlight-link">Read replies <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+    </main>
+
+    <!-- Content -->
+    <main id="content-view" hidden>
+      <h1><i class="fa-solid fa-file-lines"></i> Content</h1>
+      <hr>
+      <div id="content-container" class="content-container">
+        <div id="post-container" class="profile-posts"></div>
+        <div id="post-pagination"></div>
+      </div>
+    </main>
+
+    <!-- Followers -->
+    <main id="followers-view" hidden>
+      <h1><i class="fa-solid fa-users"></i> Followers</h1>
+      <hr>
+      <div id="followers-container" class="content-container">
+        <div id="follower-list" class="profile-posts"></div>
+        <div id="follower-pagination"></div>
+      </div>
+    </main>
+
+    <!-- Replies -->
+    <main id="replies-view" hidden>
+      <h1><i class="fa-solid fa-comments"></i> Replies</h1>
+      <hr>
+      <div class="content-container">
+        <div class="replies-filters" aria-label="Filter replies">
+          <div class="replies-filter">
+            <span style="font-size: 14px;">Read status</span>
+            <div class="app-dropdown" id="reply-read-filter" data-value="unseen">
+              <button class="app-dropdown-trigger" id="reply-read-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="reply-read-menu">
+                <span>Unseen replies</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="app-dropdown-menu" id="reply-read-menu" role="listbox" aria-label="Filter by read status" hidden>
+                <button class="app-dropdown-option" type="button" role="option" data-value="unseen" aria-selected="true">Unseen replies</button>
+                <button class="app-dropdown-option" type="button" role="option" data-value="seen" aria-selected="false">Seen replies</button>
+              </div>
+            </div>
+          </div>
+          <div class="replies-filter">
+            <span style="font-size: 14px;">From</span>
+            <div class="app-dropdown" id="reply-author-filter" data-value="all">
+              <button class="app-dropdown-trigger" id="reply-author-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="reply-author-menu">
+                <span>All</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="app-dropdown-menu" id="reply-author-menu" role="listbox" aria-label="Filter by author" hidden>
+                <button class="app-dropdown-option" type="button" role="option" data-value="all" aria-selected="true">All</button>
+                <button class="app-dropdown-option" type="button" role="option" data-value="followers" aria-selected="false">Followers</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="reply-list" class="profile-posts" aria-live="polite">
+          <p class="profile-empty">Loading replies...</p>
+        </div>
+        <div id="reply-pagination"></div>
+      </div>
+    </main>
+    
+    <script type="module" src="src/insights.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2"></script>
+  </body>
+</html>
