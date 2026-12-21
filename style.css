@@ -653,11 +653,6 @@ html[data-theme="aurora"] {
   --secondary: #817b9a; --secondary-light: #b9b2d2; --secondary-border: #817b9a;
   --surface-dark: #111827; --surface-dark-border: #3b3560;
 }
-html[data-theme="github"] {
-  --primary: #0969da; --primary-rgb: 9 105 218; --primary-hover: #0559b8; --primary-light: #ddf4ff;
-  --secondary: #57606a; --secondary-light: #6e7781; --secondary-border: #d0d7de;
-  --surface-dark: #0d1117; --surface-dark-border: #30363d;
-}
 html[data-theme="dracula"] {
   --primary: #bd93f9; --primary-rgb: 189 147 249; --primary-hover: #a875ec; --primary-light: #f0e7ff;
   --secondary: #a6a6b8; --secondary-light: #d0d0df; --secondary-border: #a6a6b8;

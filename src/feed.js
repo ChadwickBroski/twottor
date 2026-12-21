@@ -37,7 +37,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const analytics = getAnalytics(app);
+getAnalytics(app);
 const viewedPostIds = new Set();
 const likedPostIds = new Set();
 const dislikedPostIds = new Set();
