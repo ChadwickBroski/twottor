@@ -2,6 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/fireba
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics.js";
 import { classifyTopics, TOPICS } from "./classifier.js";
 import { formatCount } from "./format-count.js";
+import { renderPostAvatar } from "./post-avatar.js";
 import {
   addDoc,
   collection,
@@ -609,6 +610,7 @@ export async function refreshFeed(currentUser = auth.currentUser) {
       }
     }
     let authorProfile = authorProfiles.get(post.uid) ?? {};
+    let authorDisplayName = post.username || authorProfile.username || post.userEmail || "Unknown user";
     let authorName = escapeHtml(post.username || authorProfile.username || post.userEmail || "Unknown user");
     let authorHandle = escapeHtml(post.handle || authorProfile.handle || post.userEmail || "user");
     let postElement = document.createElement("article");
@@ -641,14 +643,15 @@ export async function refreshFeed(currentUser = auth.currentUser) {
     postElement.dataset.createdAt = String(Number.isFinite(timestampValue) ? timestampValue : Date.now());
     updateDisplayScore(postElement);
     postElement.innerHTML = `
-      <header class="post-header">
-        <a href="${getProfileUrl(authorHandle)}" target="_blank" rel="noopener noreferrer" class="post-header">
-          <strong>${authorName}
+      <header class="post-header people-row-header">
+        ${renderPostAvatar(authorProfile, authorDisplayName)}
+        <div class="post-author-identity">
+          <a href="${getProfileUrl(authorHandle)}" target="_blank" rel="noopener noreferrer" class="post-header"><strong>${authorName}
             ${authorHandle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
             ${authorHandle === "abhay" ? ' <i class="fa-solid fa-code profile-badge" aria-label="Developer" title="Developer"></i>' : ""}
-          · </strong>
-        </a>
-        <span>@${authorHandle} · ${createdAtText}</span>
+          · </strong></a>
+          <span>@${authorHandle} · ${createdAtText}</span>
+        </div>
       </header>
       <p class="post-content">${escapeHtml(post.text)}</p>
       <footer class="post-actions">

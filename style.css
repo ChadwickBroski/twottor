@@ -1943,7 +1943,7 @@ body.dark-mode .profile-follow-mobile.is-following {
   gap: 12px;
 }
 
-.follower-account .post-avatar {
+.post-avatar {
   display: grid;
   flex: 0 0 40px;
   width: 40px;
@@ -1954,13 +1954,13 @@ body.dark-mode .profile-follow-mobile.is-following {
   object-fit: cover;
 }
 
-body:not(.dark-mode) .follower-account .post-avatar {
+body:not(.dark-mode) .post-avatar {
   background: var(--primary-light);
   color: var(--primary);
   border: 1px solid var(--secondary-border);
 }
 
-body.dark-mode .follower-account .post-avatar {
+body.dark-mode .post-avatar {
   background: var(--surface-dark);
   color: var(--primary);
   border: 1px solid var(--surface-dark-border);
@@ -2151,6 +2151,10 @@ body.dark-mode #profile-view hr {
     display: block;
     overflow-wrap: anywhere;
     line-height: 1.45;
+  }
+
+  .profile-posts .post-header.people-row-header {
+    display: flex;
   }
 
   .profile-posts .post-actions {

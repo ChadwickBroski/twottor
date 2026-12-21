@@ -97,7 +97,7 @@ function renderReplies(resetPagination = false) {
     return;
   }
 
-  replyList.innerHTML = visibleReplies.slice(0, displayedReplyCount).map(({ post, reply, readId }) => {
+  replyList.innerHTML = visibleReplies.slice(0, displayedReplyCount).map(({ post, reply, readId, authorProfile }) => {
     const username = reply.username || reply.userEmail || "User";
     const handle = reply.handle || reply.userEmail?.split("@")[0] || "user";
     const readButton = seenReplyIds.has(readId)
@@ -107,9 +107,12 @@ function renderReplies(resetPagination = false) {
         </button>`;
     return `
       <article class="post">
-        <header class="post-header">
-          <strong>${escapeInsightsText(username)} ·</strong>
-          <span>@${escapeInsightsText(handle)} · ${formatPostAge(reply.createdAt)}</span>
+        <header class="post-header people-row-header">
+          ${renderPostAvatar(authorProfile, username)}
+          <div class="people-row-identity">
+            <strong>${escapeInsightsText(username)} ·</strong>
+            <span>@${escapeInsightsText(handle)} · ${formatPostAge(reply.createdAt)}</span>
+          </div>
         </header>
         <p class="post-content">${escapeInsightsText(reply.text)}</p>
         <p class="profile-handle">
@@ -156,7 +159,24 @@ async function loadReplies(user, profile) {
         };
       });
     }));
-    replyItems = repliesByPost.flat()
+    const loadedReplies = repliesByPost.flat();
+    const replyAuthorIds = [...new Set(
+      loadedReplies.map(({ reply }) => reply.uid).filter(Boolean),
+    )];
+    const replyAuthorSnapshots = await Promise.allSettled(
+      replyAuthorIds.map((uid) => getDoc(doc(db, "users", uid))),
+    );
+    const replyAuthors = new Map();
+    replyAuthorSnapshots.forEach((result, index) => {
+      if (result.status === "fulfilled" && result.value.exists()) {
+        replyAuthors.set(replyAuthorIds[index], result.value.data());
+      }
+    });
+    replyItems = loadedReplies
+      .map((item) => ({
+        ...item,
+        authorProfile: replyAuthors.get(item.reply.uid) ?? item.reply,
+      }))
       .sort((first, second) => second.createdAt - first.createdAt);
     renderReplies(true);
   } catch (error) {
@@ -818,9 +838,12 @@ onAuthStateChanged(auth, async (user) => {
 
       return `
         <article class="post" data-post-id="${escapeInsightsText(post.id)}">
-          <header class="post-header">
-            <strong>${escapeInsightsText(authorName)}${ownerBadges} ·</strong>
-            <span>@${escapeInsightsText(authorHandle)} · ${formatPostAge(post.createdAt)}</span>
+          <header class="post-header people-row-header">
+            ${renderPostAvatar(profile, authorName)}
+            <div class="people-row-identity">
+              <strong>${escapeInsightsText(authorName)}${ownerBadges} ·</strong>
+              <span>@${escapeInsightsText(authorHandle)} · ${formatPostAge(post.createdAt)}</span>
+            </div>
           </header>
           <p class="post-content">${escapeInsightsText(post.text)}</p>
           <footer class="profile-post-actions">

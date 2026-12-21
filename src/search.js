@@ -16,6 +16,7 @@ import {
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { formatCount } from "./format-count.js";
+import { renderPostAvatar } from "./post-avatar.js";
 
 const app = getApps().length ? getApp() : null;
 const auth = app ? getAuth(app) : null;
@@ -224,6 +225,7 @@ searchInput?.addEventListener("input", () => {
         const totalDislikes = Number.isSafeInteger(person.totalDislikes) ? person.totalDislikes : 0;
         searchedPerson.innerHTML = `
           <header class="people-row-header">
+            ${renderPostAvatar(person, person.username)}
             <div class="people-row-identity">
               <a href="${getProfileUrl(person.handle)}" target="_blank" rel="noopener noreferrer" class="post-header"><strong>${escapeSearchText(person.username || "User")}
               ${person.handle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
@@ -277,15 +279,21 @@ searchInput?.addEventListener("input", () => {
       searchedPost.classList.add("post");
       const currentUser = auth?.currentUser;
       const currentProfile = usersList.find((user) => user.uid === currentUser?.uid) || {};
+      const authorProfile = usersList.find((user) => user.uid === post.uid) || {};
+      const authorName = post.username || authorProfile.username || post.userEmail || "Unknown user";
+      const authorHandle = post.handle || authorProfile.handle || post.userEmail || "user";
       const isLiked = currentProfile.likedPosts?.includes(post.id) === true;
       const isDisliked = currentProfile.dislikedPosts?.includes(post.id) === true;
       searchedPost.innerHTML = `
-        <header class="post-header">
-          <strong>${escapeSearchText(post.username || post.userEmail || "Unknown user")}
-          ${post.handle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
-          ${post.handle === "abhay" ? ' <i class="fa-solid fa-code profile-badge" aria-label="Developer" title="Developer"></i>' : ""} ·
-          </strong>
-        <span>@${escapeSearchText(post.handle || "user")} · ${formatSearchTime(post.createdAt)}</span>
+        <header class="post-header people-row-header">
+          ${renderPostAvatar(authorProfile, authorName)}
+          <div class="post-author-identity">
+            <strong>${escapeSearchText(authorName)}
+              ${authorHandle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
+              ${authorHandle === "abhay" ? ' <i class="fa-solid fa-code profile-badge" aria-label="Developer" title="Developer"></i>' : ""}
+            · </strong>
+            <span>@${escapeSearchText(authorHandle)} · ${formatSearchTime(post.createdAt)}</span>
+          </div>
         </header>
         <p class="post-content">${escapeSearchText(post.text)}</p>
         <footer class="post-actions">

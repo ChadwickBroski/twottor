@@ -12,6 +12,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { notification } from "./notification.js";
 import { formatCount } from "./format-count.js";
+import { renderPostAvatar } from "./post-avatar.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBCoUU_nUvDyM_m9tcGuYj-qYcmyPFWGTI",
@@ -213,6 +214,7 @@ async function printUsersOnLeaderboardEntry() {
       const isFollowing = Array.isArray(currentProfile.following) && currentProfile.following.includes(user.uid);
       userElement.innerHTML = `
         <header class="people-row-header">
+          ${renderPostAvatar(user, user.username)}
           <div class="people-row-identity">
             <a href="${getProfileUrl(user.handle)}" target="_blank" rel="noopener noreferrer" class="post-header"><strong>#${index + 1} ${escapeHtml(user.username || "User")}
             ${user.handle === "abhay" ? ' <i class="fa-solid fa-user-tie profile-badge" aria-label="Owner" title="Owner"></i>' : ""}
