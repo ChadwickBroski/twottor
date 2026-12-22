@@ -24,6 +24,9 @@ const db = app ? getFirestore(app) : null;
 
 let postsList = [];
 let usersList = [];
+let searchDataLoaded = false;
+let searchDataPromise;
+let searchDataError = false;
 
 function getProfileUrl(handle) {
   const basePath = location.hostname.endsWith("github.io") ? "/twottor/" : "/";
@@ -34,38 +37,77 @@ const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const searchClear = document.getElementById("search-clear");
 const searchTabs = [...document.querySelectorAll(".search-tab")];
+const searchResults = document.getElementById("search-results");
 
-// Load every post and user that the current account is allowed to read.
 async function loadSearchLists() {
   if (!db || !auth) {
     console.warn("[search] Firebase app is not ready");
     return;
   }
+  if (searchDataLoaded) return;
+  if (searchDataPromise) return searchDataPromise;
 
-  try {
-    await auth.authStateReady();
-    const [postsSnapshot, usersSnapshot] = await Promise.all([
-      getDocs(collection(db, "posts")),
-      getDocs(collection(db, "users")),
-    ]);
+  searchDataError = false;
+  searchResults.classList.add("search-results");
+  searchResults.innerHTML = `
+    <i class="fa-solid fa-spinner" aria-hidden="true"></i>
+    <strong>Loading search data</strong>
+    <span>Your results will appear here shortly.</span>
+  `;
 
-    postsList = postsSnapshot.docs.map((postDocument) => ({
-      id: postDocument.id,
-      ...postDocument.data(),
-    }));
-    usersList = usersSnapshot.docs.map((userDocument) => ({
-      uid: userDocument.id,
-      ...userDocument.data(),
-    }));
+  searchDataPromise = (async () => {
+    try {
+      await auth.authStateReady();
+      const [postsSnapshot, usersSnapshot] = await Promise.all([
+        getDocs(collection(db, "posts")),
+        getDocs(collection(db, "users")),
+      ]);
+      if (window.location.hash !== "#search") return;
 
-    // Expose the lists while developing so they can be inspected in DevTools.
-    window.searchData = { posts: postsList, users: usersList };
-  } catch (error) {
-    console.error("[search] unable to load posts and users", error);
-  }
+      postsList = postsSnapshot.docs.map((postDocument) => ({
+        id: postDocument.id,
+        ...postDocument.data(),
+      }));
+      usersList = usersSnapshot.docs.map((userDocument) => ({
+        uid: userDocument.id,
+        ...userDocument.data(),
+      }));
+      searchDataLoaded = true;
+      searchInput?.dispatchEvent(new Event("input"));
+    } catch (error) {
+      console.error("[search] unable to load posts and users", error);
+      searchDataError = true;
+      if (window.location.hash === "#search") {
+        searchResults.innerHTML = `
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <strong>Unable to load search data</strong>
+          <span>Please try again later.</span>
+        `;
+      }
+    } finally {
+      searchDataPromise = undefined;
+    }
+  })();
+
+  return searchDataPromise;
 }
 
-void loadSearchLists();
+function syncSearchDataWithView() {
+  if (window.location.hash === "#search") {
+    void loadSearchLists();
+    return;
+  }
+
+  postsList = [];
+  usersList = [];
+  searchDataLoaded = false;
+  searchDataError = false;
+  searchResults.replaceChildren();
+  searchResults.classList.add("search-results");
+}
+
+window.addEventListener("hashchange", syncSearchDataWithView);
+syncSearchDataWithView();
 
 function searchAndSort(keyword) {
   const query = keyword.toLowerCase();
@@ -193,7 +235,18 @@ async function saveSearchReaction(post, searchedPost, reaction) {
 searchInput?.addEventListener("input", () => {
   searchClear.hidden = !searchInput.value;
   const selectedTab = document.querySelector(".search-tab.is-active")?.textContent.trim().toLowerCase();
-  const searchResults = document.getElementById("search-results");
+
+  if (!searchDataLoaded) {
+    if (!searchDataError) {
+      searchResults.classList.add("search-results");
+      searchResults.innerHTML = `
+        <i class="fa-solid fa-spinner" aria-hidden="true"></i>
+        <strong>Loading search data</strong>
+        <span>Your results will appear here shortly.</span>
+      `;
+    }
+    return;
+  }
 
   if (selectedTab === "people") {
     if (searchInput.value.trim() === "") {

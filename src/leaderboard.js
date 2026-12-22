@@ -29,22 +29,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const cacheKey = "twottor.leaderboard.users.v2";
-let cachedUsers;
 let usersRequest;
-
-function readCachedUsers() {
-  try {
-    const savedUsers = localStorage.getItem(cacheKey);
-    if (savedUsers !== null) {
-      const parsedUsers = JSON.parse(savedUsers);
-      if (Array.isArray(parsedUsers)) cachedUsers = parsedUsers;
-    }
-  } catch (error) {
-    console.warn("Unable to read cached leaderboard users:", error);
-  }
-
-  return cachedUsers;
-}
 
 function fetchUsers() {
   if (!usersRequest) {
@@ -54,7 +39,6 @@ function fetchUsers() {
         ...userDoc.data(),
       })))
       .then((users) => {
-        cachedUsers = users;
         localStorage.setItem(cacheKey, JSON.stringify(users));
         return users;
       })

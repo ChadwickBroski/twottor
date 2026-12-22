@@ -174,6 +174,28 @@ function updateDisplayScore(postElement) {
   postElement.dataset.displayScore = String((trendingScore + replyBoost) * Math.pow(0.5, ageHours / 168));
 }
 
+const feedPostObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+
+    const postElement = entry.target;
+    observer.unobserve(postElement);
+    if (!postElement.isConnected) return;
+
+    const currentUser = auth.currentUser;
+    const postId = postElement.dataset.postId;
+    if (!currentUser || viewedPostIds.has(postId)) return;
+
+    viewedPostIds.add(postId);
+    pendingViewCounts.set(postId, postElement.dataset.authorUid);
+    postElement.dataset.views = String((Number(postElement.dataset.views) || 0) + 1);
+    postElement.querySelector(".view-count").innerHTML =
+      `<i class="fa-regular fa-eye"></i> ${formatCount(postElement.dataset.views)}`;
+    updateDisplayScore(postElement);
+    void flushPendingChanges();
+  });
+}, { threshold: 0.5 });
+
 async function flushPendingChanges() {
   if (isFlushingPendingChanges || (pendingViewCounts.size === 0 && pendingReactionChanges.size === 0)) return;
 
@@ -557,6 +579,7 @@ export async function refreshFeed(currentUser = auth.currentUser) {
 
   if (refreshVersion !== feedRefreshVersion) return;
 
+  feedPostObserver.disconnect();
   feedContainer.innerHTML = "";
 
   posts.forEach((post) => {
@@ -614,23 +637,9 @@ export async function refreshFeed(currentUser = auth.currentUser) {
     let authorName = escapeHtml(post.username || authorProfile.username || post.userEmail || "Unknown user");
     let authorHandle = escapeHtml(post.handle || authorProfile.handle || post.userEmail || "user");
     let postElement = document.createElement("article");
-    const observer = new IntersectionObserver(([entry], observer) => {
-      if (entry.isIntersecting) {
-        observer.disconnect();
-        if (currentUser && !viewedPostIds.has(post.id)) {
-          viewedPostIds.add(post.id);
-          pendingViewCounts.set(post.id, post.uid);
-          postElement.dataset.views = String((Number(postElement.dataset.views) || 0) + 1);
-          postElement.querySelector(".view-count").innerHTML = `<i class="fa-regular fa-eye"></i> ${formatCount(postElement.dataset.views)}`;
-          updateDisplayScore(postElement);
-          void flushPendingChanges();
-        }
-      }
-    }, { threshold: 0.5 });
-
-    observer.observe(postElement);
     postElement.classList.add("post");
     postElement.dataset.postId = post.id;
+    postElement.dataset.authorUid = post.uid || "";
     const likeCount = Number.isInteger(post.likeCount) ? Math.max(0, post.likeCount) : 0;
     const isLiked = likedPostIds.has(post.id);
     const dislikeCount = Number.isInteger(post.dislikeCount) ? Math.max(0, post.dislikeCount) : 0;
@@ -783,6 +792,7 @@ export async function refreshFeed(currentUser = auth.currentUser) {
     likeButton.addEventListener("click", () => updateReaction("like"));
     dislikeButton.addEventListener("click", () => updateReaction("dislike"));
     feedContainer.appendChild(postElement);
+    feedPostObserver.observe(postElement);
   });
 }
 
