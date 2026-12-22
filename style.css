@@ -3010,8 +3010,9 @@ body.dark-mode .post {
   display: flex;
   min-width: 0;
   flex: 1 1 0;
-  flex-direction: column;
-  gap: 4px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
 }
 
 .people-row-identity a {
@@ -3079,10 +3080,6 @@ body.dark-mode .leaderboard-stats {
 
   .people-row-header {
     gap: 8px;
-  }
-
-  .people-row-identity > span {
-    font-size: 18px;
   }
 
   .people-follow-button {

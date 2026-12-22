@@ -109,7 +109,7 @@ function renderReplies(resetPagination = false) {
       <article class="post">
         <header class="post-header people-row-header">
           ${renderPostAvatar(authorProfile, username)}
-          <div class="people-row-identity">
+          <div class="post-author-identity">
             <strong>${escapeInsightsText(username)} ·</strong>
             <span>@${escapeInsightsText(handle)} · ${formatPostAge(reply.createdAt)}</span>
           </div>
@@ -840,7 +840,7 @@ onAuthStateChanged(auth, async (user) => {
         <article class="post" data-post-id="${escapeInsightsText(post.id)}">
           <header class="post-header people-row-header">
             ${renderPostAvatar(profile, authorName)}
-            <div class="people-row-identity">
+            <div class="post-author-identity">
               <strong>${escapeInsightsText(authorName)}${ownerBadges} ·</strong>
               <span>@${escapeInsightsText(authorHandle)} · ${formatPostAge(post.createdAt)}</span>
             </div>

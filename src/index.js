@@ -63,7 +63,7 @@ const profileMenu = document.getElementById("profile-menu");
 const mobileSettingsButton = document.getElementById("mobile-settings-button");
 const mobileLogoutButton = document.getElementById("mobile-logout-button");
 
-const version = "2.0.0.0";
+const version = "2.0.0.1";
 const desktopVersion = document.getElementById("desktop-version");
 const settingsVersion = document.getElementById("settings-version");
 
@@ -95,7 +95,7 @@ function updateNavigation() {
   homeView.hidden = !isHome;
   searchView.hidden = !isSearch;
   trendingView.hidden = !isTrending;
-  leaderboardView.hidden = !isLeaderboard
+  leaderboardView.hidden = !isLeaderboard;
   macaqueView.hidden = !isMacaque;
   updatelogView.hidden = !isUpdatelog;
   profileView.hidden = !isProfile;
