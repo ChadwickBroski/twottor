@@ -3,6 +3,7 @@ import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.19.0/firebas
 import { classifyTopics, TOPICS } from "./classifier.js";
 import { formatCount } from "./format-count.js";
 import { renderPostAvatar } from "./post-avatar.js";
+import { formatRelativeTime, getTimestampMs as getRelativeTimestampMs } from "./relative-time.js";
 import {
   addDoc,
   collection,
@@ -428,21 +429,7 @@ function getProfileUrl(handle) {
 }
 
 function formatReplyTime(value) {
-  let timestamp;
-  if (value?.toDate instanceof Function) {
-    timestamp = value.toDate();
-  } else if (typeof value?.seconds === "number") {
-    timestamp = new Date(value.seconds * 1000 + (value.nanoseconds ?? 0) / 1e6);
-  } else if (value) {
-    timestamp = new Date(value);
-  }
-  if (!timestamp || Number.isNaN(timestamp.getTime())) return "just now";
-
-  const seconds = Math.max(0, (Date.now() - timestamp.getTime()) / 1000);
-  if (seconds < 60) return "just now";
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-  return `${Math.floor(seconds / 86400)}d ago`;
+  return formatRelativeTime(value);
 }
 
 async function loadReplies(postId, repliesContainer, showRepliesButton) {
@@ -584,54 +571,8 @@ export async function refreshFeed(currentUser = auth.currentUser) {
 
   posts.forEach((post) => {
     const createdAt = post.createdAt;
-    let timestamp;
-    if (createdAt?.toDate instanceof Function) {
-      timestamp = createdAt.toDate();
-    } else if (typeof createdAt?.seconds === "number") {
-      timestamp = new Date(createdAt.seconds * 1000 + (createdAt.nanoseconds ?? 0) / 1e6);
-    } else if (createdAt) {
-      timestamp = new Date(createdAt);
-    }
-    const timestampValue = timestamp?.getTime();
-    const timeAgo = Number.isFinite(timestampValue)
-      ? Math.max(0, (Date.now() - timestampValue) / 1000)
-      : null;
-    let createdAtText;
-    if (timeAgo === null) {
-      createdAtText = "just now";
-    } else if (timeAgo < 60) {
-      createdAtText = `${Math.floor(timeAgo)} seconds ago`;
-    } else if (timeAgo < 3600) {
-      if(Math.floor(timeAgo / 60) == 1){
-        createdAtText = `${Math.floor(timeAgo / 60)} minute ago`;
-      } else {
-        createdAtText = `${Math.floor(timeAgo / 60)} minutes ago`;
-      }
-    } else if (timeAgo < 86400) {
-      if(Math.floor(timeAgo / 3600) == 1){
-        createdAtText = `${Math.floor(timeAgo / 3600)} hour ago`;
-      } else {
-        createdAtText = `${Math.floor(timeAgo / 3600)} hours ago`;
-      }
-    } else if (timeAgo < 2592000) {
-      if(Math.floor(timeAgo / 86400) == 1){
-        createdAtText = `${Math.floor(timeAgo / 86400)} day ago`;
-      } else {
-        createdAtText = `${Math.floor(timeAgo / 86400)} days ago`;
-      }
-    } else if (timeAgo < 31536000) {
-      if(Math.floor(timeAgo / 2592000) == 1){
-        createdAtText = `${Math.floor(timeAgo / 2592000)} month ago`;
-      } else {
-        createdAtText = `${Math.floor(timeAgo / 2592000)} months ago`;
-      }
-    } else {
-      if(Math.floor(timeAgo / 31536000) == 1){
-        createdAtText = `${Math.floor(timeAgo / 31536000)} year ago`;
-      } else {
-        createdAtText = `${Math.floor(timeAgo / 31536000)} years ago`;
-      }
-    }
+    const timestampValue = getRelativeTimestampMs(createdAt);
+    const createdAtText = formatRelativeTime(createdAt);
     let authorProfile = authorProfiles.get(post.uid) ?? {};
     let authorDisplayName = post.username || authorProfile.username || post.userEmail || "Unknown user";
     let authorName = escapeHtml(post.username || authorProfile.username || post.userEmail || "Unknown user");

@@ -17,6 +17,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { formatCount } from "./format-count.js";
 import { renderPostAvatar } from "./post-avatar.js";
+import { formatRelativeTime } from "./relative-time.js";
 
 const app = getApps().length ? getApp() : null;
 const auth = app ? getAuth(app) : null;
@@ -118,16 +119,7 @@ function searchAndSort(keyword) {
 }
 
 function formatSearchTime(value) {
-  const timestamp = value?.toDate instanceof Function
-    ? value.toDate().getTime()
-    : typeof value?.seconds === "number"
-      ? value.seconds * 1000
-      : new Date(value).getTime();
-  const seconds = Math.max(0, (Date.now() - timestamp) / 1000);
-  if (seconds < 60) return "just now";
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
-  return `${Math.floor(seconds / 86400)} days ago`;
+  return formatRelativeTime(value);
 }
 
 function escapeSearchText(value) {

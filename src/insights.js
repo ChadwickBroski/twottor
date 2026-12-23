@@ -2,6 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/fireba
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { formatCount } from "./format-count.js";
 import { renderPostAvatar } from "./post-avatar.js";
+import { formatRelativeTime } from "./relative-time.js";
 import {
   collection,
   getCountFromServer,
@@ -316,11 +317,7 @@ function getPostTimestamp(createdAt) {
 }
 
 function formatPostAge(createdAt) {
-  const seconds = Math.max(0, (Date.now() - getPostTimestamp(createdAt)) / 1000);
-  if (seconds < 60) return `${Math.floor(seconds)} seconds ago`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
-  return `${Math.floor(seconds / 86400)} days ago`;
+  return formatRelativeTime(createdAt);
 }
 
 function escapeInsightsText(value) {
