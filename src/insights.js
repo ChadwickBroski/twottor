@@ -552,10 +552,10 @@ onAuthStateChanged(auth, async (user) => {
             .slice(0, 5)) {
             topFivePostsList.innerHTML += `
               <div class="top-post">
-                <p class="post-text" style="margin:18px;">${post.text}</p>
-                <p class="post-views" style="margin:18px;">${formatCount(post.viewCount ?? 0)} views</p>
+                <p class="post-text">${post.text}</p>
+                <p class="post-views">${formatCount(post.viewCount ?? 0)} views</p>
               </div>
-              <div class="progress-container" style="background-color: var(--dark); border-radius: 9999px; margin:0; height: 14px;">
+              <div class="progress-container top-post-progress">
                 <div class="progress-fill progress-fill--posts" style="height: 100%; width: ${mostViewedPost?.viewCount ? ((post.viewCount ?? 0) / mostViewedPost.viewCount) * 100 : 0}%; background-color: var(--primary); border-radius: 9999px; transition: width 0.4s ease;"></div>
               </div>
 
@@ -718,6 +718,7 @@ onAuthStateChanged(auth, async (user) => {
                   padding: { bottom: 20 },
                 },
                 tooltip: {
+                  position: "nearest",
                   backgroundColor: chartBackgroundColor,
                   titleColor: "#f8fafc",
                   bodyColor: "#f8fafc",
@@ -746,6 +747,41 @@ onAuthStateChanged(auth, async (user) => {
                 },
               },
             },
+            plugins: [{
+              id: "mobileTooltipPlacement",
+              afterEvent(chart) {
+                const tooltipOptions = chart.options.plugins.tooltip;
+                if (!window.matchMedia("(max-width: 640px)").matches) {
+                  if (tooltipOptions.yAlign === undefined) return;
+                  tooltipOptions.yAlign = undefined;
+                  requestAnimationFrame(() => chart.update("none"));
+                  return;
+                }
+
+                requestAnimationFrame(() => {
+                  const activeElement = chart.tooltip?.getActiveElements()[0]?.element;
+                  if (!activeElement) return;
+
+                  const pointY = activeElement.tooltipPosition().y;
+                  const spaceAbove = pointY;
+                  const spaceBelow = chart.height - pointY;
+                  const neededSpace = chart.tooltip.height + 16;
+                  let yAlign;
+                  if (spaceBelow >= neededSpace && spaceBelow > spaceAbove) {
+                    yAlign = "top";
+                  } else if (spaceAbove >= neededSpace || spaceAbove >= spaceBelow) {
+                    yAlign = "bottom";
+                  } else {
+                    yAlign = "top";
+                  }
+
+                  if (tooltipOptions.yAlign !== yAlign) {
+                    tooltipOptions.yAlign = yAlign;
+                    chart.update("none");
+                  }
+                });
+              },
+            }],
           });
         } catch (error) {
           console.error("Unable to load the user's post performance:", error);

@@ -1411,10 +1411,42 @@ body.dark-mode .stats i {
 }
 
 .top-post {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--secondary-border);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.top-post .post-text,
+.top-post .post-views {
+  margin: 0;
+}
+
+.top-post .post-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.top-post .post-views {
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.top-post-progress {
+  height: 10px;
+  margin: 0 0 12px;
+  overflow: visible;
+  border-radius: 0 0 12px 12px;
+  background-color: var(--dark);
+}
+
+body.dark-mode .top-post {
+  border-color: var(--surface-dark-border);
 }
 
 #content-view,
@@ -3658,6 +3690,10 @@ body.dark-mode .profile-post-actions button[aria-pressed="true"] {
     display: inline;
   }
 
+  .nav-links .nav-link span {
+    display: none;
+  }
+
   #insightsButton span {
     display: none;
   }
@@ -3716,5 +3752,200 @@ body.dark-mode .profile-post-actions button[aria-pressed="true"] {
 
   .compose-button span {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #overview-view,
+  #content-view,
+  #followers-view,
+  #replies-view {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  #overview-view h1,
+  #content-view h1,
+  #followers-view h1,
+  #replies-view h1 {
+    margin: 16px 16px 10px;
+    font-size: 30px;
+  }
+
+  #overview-view hr,
+  #content-view hr,
+  #followers-view hr,
+  #replies-view hr {
+    margin: 0 16px 16px;
+  }
+
+  #overview-container {
+    margin: 0 8px;
+    padding: 12px 8px;
+  }
+
+  #overview-view .stats-card {
+    padding: 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  #overview-view .stats-grid > .stats {
+    box-sizing: border-box;
+    grid-column: span 2;
+    min-width: 0;
+  }
+
+  #overview-view #statsFollowers,
+  #overview-view #statsPosts {
+    grid-column: span 3;
+  }
+
+  #overview-view .stats {
+    min-width: 0;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  #overview-view #overview-container > .stats-card {
+    height: auto;
+  }
+
+  #overview-view .graph-canvas {
+    flex: 0 0 320px;
+    height: 320px;
+    margin-top: 14px;
+    padding: 8px;
+  }
+
+  #overview-view .content-highlights {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  #overview-view .content-highlight-side {
+    gap: 12px;
+  }
+
+  #overview-view .top-post {
+    gap: 8px;
+    padding: 14px 12px;
+  }
+
+  #overview-view .top-post .post-views {
+    font-size: 12px;
+  }
+
+  #content-view .content-container,
+  #followers-view .content-container,
+  #replies-view .content-container {
+    margin: 8px;
+    padding: 8px;
+  }
+
+  #replies-view .replies-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #replies-view .replies-filter,
+  #replies-view .replies-filter .app-dropdown {
+    min-width: 0;
+    width: 100%;
+  }
+
+  #replies-view .replies-filter .app-dropdown-trigger {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .profile-posts .post-header.people-row-header {
+    gap: 8px;
+  }
+
+  .post-author-identity {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-posts .post-content {
+    overflow-wrap: anywhere;
+  }
+
+  #followers-view .follower-account {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  #followers-view .follower-account .left {
+    min-width: 0;
+    flex: 1 1 0;
+    gap: 8px;
+  }
+
+  #followers-view .follower-account .left > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  #followers-view .follower-account .profile-handle {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  #followers-view .follower-account .right {
+    flex: 0 0 auto;
+  }
+
+  #followers-view .follower-account .view-profile-button {
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .studio-sidebar-summary {
+    display: none;
+  }
+
+  .back-to-twottor {
+    display: flex;
+    height: 58px;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 2px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .back-to-twottor span {
+    display: none;
+  }
+
+  .back-to-twottor i {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  #replies-view .replies-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
